@@ -115,8 +115,12 @@ function project(g: Game, drift: number): number {
 }
 
 function main(): void {
-  const inputDir = process.argv[2] ?? "/input";
-  const outputDir = process.argv[3] ?? "/output";
+  // The grader mounts the case at /input and /output; the local process
+  // driver instead passes the same locations via MAKEFUN_INPUT_DIR and
+  // MAKEFUN_OUTPUT_DIR. Env wins, then explicit argv (local testing), then
+  // the real mount paths.
+  const inputDir = process.env.MAKEFUN_INPUT_DIR ?? process.argv[2] ?? "/input";
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? process.argv[3] ?? "/output";
   const files = fs.readdirSync(inputDir).filter((f) => f.endsWith(".in")).sort();
   if (files.length === 0) throw new Error("no .in file in " + inputDir);
   const inFile = files[0];
