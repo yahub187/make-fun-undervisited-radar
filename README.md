@@ -71,12 +71,17 @@ answer when the week looks like a no-breakout week.
 | p11  | 1.000 | 0.4 | pass (empty list) |
 | p12  | 1.000 | 0.4 | pass (empty list) |
 
-Total: **92 / 100 dev points**. p06 is the known miss: its breakouts are
-unusually weak-signal (two are flat-at-snapshot late risers, one is an age-1
-launch in a low-drift week), while several high-favorites growers that did
-not break out crowd the top of the ranking. Lowering the 130,000 bar to catch
-p06's mid-tier breakouts was tried and rejected: it also lets p10/p11's
-non-breakers in and drops the total below 92.
+Total: **92 / 100 dev points**, confirmed by the kit's own local grader
+(`node cli/makefun.mjs grade-local --kit . --bot <repo> --driver process`:
+score 92, tests passed 12/13, L1 regrade reproduced byte for byte). p06 is
+the known miss: its breakouts are unusually weak-signal (two are
+flat-at-snapshot late risers, one is an age-1 launch in a low-drift week),
+while several high-favorites growers that did not break out crowd the top of
+the ranking. Lowering the 130,000 bar to catch p06's mid-tier breakouts was
+tried and rejected: it also lets p10/p11's non-breakers in and drops the
+total below 92. A drift-dependent bar was tried too (lower bar in high-drift
+weeks) and also topped out at 92 with worse total score, so the fixed bar
+stays.
 
 ## Baselines (same 13 cases, same checker scoring)
 
@@ -108,6 +113,14 @@ locally you can pass the directories explicitly:
 ```
 node main.ts /path/to/input /path/to/output
 ```
+
+Input/output locations resolve in this order: the `MAKEFUN_INPUT_DIR` /
+`MAKEFUN_OUTPUT_DIR` environment variables (which the kit's process driver
+uses as stand-ins for the mounts), then explicit command-line arguments,
+then the real `/input` and `/output` mounts. Reading only the mount paths
+scored 0 under the local grader because the process driver never populates
+them — the environment variables are the documented entry contract (see the
+harness's own `process.env.MAKEFUN_INPUT_DIR ?? '/input'` pattern).
 
 Runtime is ~0.2 s per case (cap is 2 s). Output is deterministic: two runs
 produce byte-identical files, and outputs are written chmod 0644.
